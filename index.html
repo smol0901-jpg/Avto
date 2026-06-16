@@ -3,26 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Журнал учета пропусков на ТС (Pro с настройками)</title>
+<title>Журнал учета пропусков на ТС (Динамические колонки)</title>
 <style>
-    /* =========================================================
-       🎛 ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ (Управляются через боковое меню)
-       ========================================================= */
     :root {
-        --page-padding-left: 10mm;
-        --page-padding-right: 10mm;
+        --page-padding: 10mm;
         --row-height: 38px;
-        
-        --col-num: 4%;
-        --col-date: 9%;
-        --col-time: 8%;
-        --col-pass: 9%;
-        --col-car: 14%;
-        --col-name: 24%;
-        --col-purpose: 13%;
-        --col-comment: 14%;
-        --col-sign: 5%;
-
         --corp-color: #1e3a8a;
         --border-color: #94a3b8;
         --header-bg: #f8fafc;
@@ -39,35 +24,26 @@
         justify-content: center;
     }
 
-    /* Лист А4 */
     .a4-page {
         width: 210mm;
         min-height: 297mm;
         background: white;
-        padding: 12mm var(--page-padding-right) 12mm var(--page-padding-left);
+        padding: 12mm var(--page-padding);
         box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-        transition: padding 0.3s ease;
     }
 
-    /* Шапка */
     .header {
         text-align: center;
         border-bottom: 2px solid var(--corp-color);
         padding-bottom: 12px;
         margin-bottom: 15px;
     }
-    .header h1 {
-        margin: 0; font-size: 18px; font-weight: 700; color: var(--corp-color); text-transform: uppercase;
-    }
+    .header h1 { margin: 0; font-size: 18px; font-weight: 700; color: var(--corp-color); text-transform: uppercase; }
     .header .doc-name { font-size: 15px; font-weight: 600; margin-top: 6px; }
-    .header .period {
-        margin-top: 10px; font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 8px;
-    }
-    .editable-line {
-        display: inline-block; min-width: 120px; border-bottom: 1px solid #0f172a; text-align: center; padding: 0 5px; font-weight: 600;
-    }
+    .header .period { margin-top: 10px; font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .editable-line { display: inline-block; min-width: 120px; border-bottom: 1px solid #0f172a; text-align: center; padding: 0 5px; font-weight: 600; }
 
-    /* Таблица */
+    /* Таблица с фиксированным макетом для точных процентов */
     table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
     th, td { border: 1px solid var(--border-color); padding: 4px 6px; text-align: center; vertical-align: middle; }
     td { height: var(--row-height); transition: height 0.2s ease; }
@@ -78,40 +54,28 @@
     }
     th:hover { background-color: #e2e8f0; }
 
-    .col-num { width: var(--col-num); }
-    .col-date { width: var(--col-date); }
-    .col-time { width: var(--col-time); }
-    .col-pass { width: var(--col-pass); }
-    .col-car { width: var(--col-car); }
-    .col-name { width: var(--col-name); }
-    .col-purpose { width: var(--col-purpose); }
-    .col-comment { width: var(--col-comment); }
-    .col-sign { width: var(--col-sign); }
-
     .form-input {
         width: 100%; height: 100%; border: none; background: transparent; text-align: center;
         font-family: inherit; font-size: 12px; color: #0f172a; outline: none;
     }
     .form-input:focus { background-color: #eff6ff; }
 
-    /* Подвал */
     .footer { margin-top: 20px; display: flex; justify-content: space-between; font-size: 13px; gap: 40px; }
     .footer-block { flex: 1; text-align: center; }
     .footer-line { border-top: 1px solid #0f172a; margin-top: 25px; padding-top: 4px; font-size: 11px; color: #64748b; }
 
-    /* Кнопка открытия настроек */
+    /* Кнопки и панель */
     .settings-toggle {
         position: fixed; top: 20px; right: 20px; z-index: 3000;
         padding: 12px; background: #475569; color: white; border: none; border-radius: 8px;
         cursor: pointer; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
 
-    /* Боковая панель настроек */
     .settings-panel {
-        position: fixed; top: 0; right: 0; width: 320px; height: 100vh;
+        position: fixed; top: 0; right: 0; width: 340px; height: 100vh;
         background: #ffffff; box-shadow: -5px 0 20px rgba(0,0,0,0.15);
         z-index: 2000; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px;
+        overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px;
     }
     .settings-panel.open { transform: translateX(0); }
     
@@ -119,30 +83,42 @@
     .settings-header h3 { margin: 0; color: var(--corp-color); font-size: 16px; }
     .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #64748b; }
     
-    .setting-group { display: flex; flex-direction: column; gap: 8px; }
-    .setting-group label { font-size: 13px; font-weight: 600; color: #475569; display: flex; justify-content: space-between; }
-    .setting-group input[type="range"] { width: 100%; cursor: pointer; }
-    .setting-group input[type="text"] { 
+    .setting-group { display: flex; flex-direction: column; gap: 6px; }
+    .setting-group label { font-size: 12px; font-weight: 600; color: #475569; }
+    .setting-group input[type="text"], .setting-group input[type="number"] { 
         padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; width: 100%; 
     }
-    .setting-group input[type="text"]:focus { border-color: var(--corp-color); outline: none; }
     
-    .btn-reset {
-        margin-top: auto; padding: 12px; background: #ef4444; color: white; border: none;
-        border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%;
+    /* Менеджер колонок */
+    .col-manager-item {
+        display: flex; gap: 8px; align-items: center; background: #f8fafc; padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0;
     }
-    .btn-print {
-        padding: 12px; background: #059669; color: white; border: none; border-radius: 8px;
-        font-weight: 600; cursor: pointer; width: 100%; margin-top: 10px;
+    .col-manager-item input[type="text"] { flex: 2; }
+    .col-manager-item input[type="number"] { flex: 1; width: 60px; }
+    .btn-icon {
+        background: #ef4444; color: white; border: none; border-radius: 4px; width: 28px; height: 28px;
+        cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px;
     }
+    .btn-icon:disabled { background: #cbd5e1; cursor: not-allowed; }
 
-    /* ПЕЧАТЬ: Скрываем ВСЁ, кроме листа А4 */
+    .btn {
+        padding: 10px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; text-align: center;
+    }
+    .btn-add-col { background: #3b82f6; color: white; margin-top: 5px; }
+    .btn-balance { background: #8b5cf6; color: white; margin-top: 5px; }
+    .btn-print { background: #059669; color: white; margin-top: 15px; }
+    .btn-reset { background: #ef4444; color: white; margin-top: 10px; }
+
+    .total-width {
+        text-align: right; font-size: 13px; font-weight: 700; margin-top: 5px;
+    }
+    .total-width.valid { color: #059669; }
+    .total-width.invalid { color: #ef4444; }
+
     @media print {
         @page { size: A4 portrait; margin: 0; }
         body { background: white; padding: 0; margin: 0; display: block; }
-        .a4-page { 
-            width: 100%; box-shadow: none; margin: 0; padding: 10mm; min-height: auto; 
-        }
+        .a4-page { width: 100%; box-shadow: none; margin: 0; padding: 10mm; min-height: auto; }
         .settings-toggle, .settings-panel { display: none !important; }
         th { background-color: var(--header-bg) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .form-input { background: transparent !important; }
@@ -151,68 +127,49 @@
 </head>
 <body>
 
-<!-- Кнопка открытия настроек -->
 <button class="settings-toggle" onclick="toggleSettings()">⚙️ Настройки бланка</button>
 
-<!-- Боковая панель настроек -->
 <div class="settings-panel" id="settingsPanel">
     <div class="settings-header">
-        <h3>🎛 Конструктор бланка</h3>
+        <h3>🎛 Конструктор колонок</h3>
         <button class="close-btn" onclick="toggleSettings()">✕</button>
     </div>
 
     <div class="setting-group">
-        <label>📄 Отступы страницы: <span id="val-padding">10</span> мм</label>
-        <input type="range" min="5" max="25" value="10" oninput="updateVar('--page-padding-left', this.value + 'mm'); updateVar('--page-padding-right', this.value + 'mm'); document.getElementById('val-padding').innerText = this.value;">
+        <label>📄 Отступы страницы (мм)</label>
+        <input type="range" min="5" max="25" value="10" oninput="document.documentElement.style.setProperty('--page-padding', this.value + 'mm')">
     </div>
 
     <div class="setting-group">
-        <label>📏 Высота строки: <span id="val-row">38</span> px</label>
-        <input type="range" min="30" max="50" value="38" oninput="updateVar('--row-height', this.value + 'px'); document.getElementById('val-row').innerText = this.value;">
+        <label>📏 Высота строки (px)</label>
+        <input type="range" min="30" max="50" value="38" oninput="document.documentElement.style.setProperty('--row-height', this.value + 'px')">
     </div>
 
-    <div class="setting-group">
-        <label>📊 Ширина "ФИО": <span id="val-name">24</span>%</label>
-        <input type="range" min="15" max="35" value="24" oninput="updateVar('--col-name', this.value + '%'); document.getElementById('val-name').innerText = this.value;">
-    </div>
-
-    <div class="setting-group">
-        <label>📊 Ширина "Гос. номер": <span id="val-car">14</span>%</label>
-        <input type="range" min="10" max="20" value="14" oninput="updateVar('--col-car', this.value + '%'); document.getElementById('val-car').innerText = this.value;">
-    </div>
-
-    <div class="setting-group">
-        <label>📊 Ширина "Цель": <span id="val-purpose">13</span>%</label>
-        <input type="range" min="10" max="25" value="13" oninput="updateVar('--col-purpose', this.value + '%'); document.getElementById('val-purpose').innerText = this.value;">
-    </div>
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 10px 0;">
+    
+    <label style="font-size: 13px; font-weight: 700; color: #1e3a8a;">📊 Управление колонками</label>
+    <div id="columnManagerList"></div>
+    
+    <div class="total-width" id="totalWidthDisplay">Итого: 100%</div>
+    
+    <button class="btn btn-add-col" onclick="addColumn()">➕ Добавить колонку</button>
+    <button class="btn btn-balance" onclick="autoBalanceColumns()">⚖️ Авто-баланс (100%)</button>
 
     <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 10px 0;">
 
     <div class="setting-group">
         <label>🏢 Название компании</label>
-        <input type="text" value="НАЗВАНИЕ ВАШЕЙ КОМПАНИИ" oninput="document.getElementById('headerCompany').innerText = this.value;">
+        <input type="text" value="НАЗВАНИЕ ВАШЕЙ КОМПАНИИ" oninput="document.getElementById('headerCompany').innerText = this.value">
     </div>
-
     <div class="setting-group">
         <label>📄 Название документа</label>
-        <input type="text" value="ЖУРНАЛ УЧЕТА ВЫДАЧИ ПРОПУСКОВ НА ТС" oninput="document.getElementById('headerDoc').innerText = this.value;">
+        <input type="text" value="ЖУРНАЛ УЧЕТА ВЫДАЧИ ПРОПУСКОВ НА ТС" oninput="document.getElementById('headerDoc').innerText = this.value">
     </div>
 
-    <div class="setting-group">
-        <label>🦶 Подпись слева (Подвал)</label>
-        <input type="text" value="Должность ответственного лица (КПП)" oninput="document.getElementById('footerLeft').innerText = this.value;">
-    </div>
-
-    <div class="setting-group">
-        <label>🦶 Подпись справа (Подвал)</label>
-        <input type="text" value="Подпись / Расшифровка" oninput="document.getElementById('footerRight').innerText = this.value;">
-    </div>
-
-    <button class="btn-reset" onclick="resetSettings()">🔄 Сбросить настройки</button>
-    <button class="btn-print" onclick="window.print()">🖨️ Распечатать бланк</button>
+    <button class="btn btn-print" onclick="window.print()">🖨️ Распечатать бланк</button>
+    <button class="btn btn-reset" onclick="location.reload()">🔄 Сбросить всё</button>
 </div>
 
-<!-- Лист А4 -->
 <div class="a4-page">
     <div class="header">
         <h1 id="headerCompany" contenteditable="true">НАЗВАНИЕ ВАШЕЙ КОМПАНИИ</h1>
@@ -226,94 +183,186 @@
     </div>
 
     <table id="logTable">
-        <thead>
-            <tr>
-                <th class="col-num" contenteditable="true">№</th>
-                <th class="col-date" contenteditable="true">Дата</th>
-                <th class="col-time" contenteditable="true">Время</th>
-                <th class="col-pass" contenteditable="true">№ пропуска</th>
-                <th class="col-car" contenteditable="true">Гос. номер ТС</th>
-                <th class="col-name" contenteditable="true">ФИО водителя</th>
-                <th class="col-purpose" contenteditable="true">Цель визита</th>
-                <th class="col-comment" contenteditable="true">Комментарий</th>
-                <th class="col-sign" contenteditable="true">Под-<br>пись</th>
-            </tr>
-        </thead>
+        <thead><tr id="tableHeadRow"></tr></thead>
         <tbody id="tableBody"></tbody>
     </table>
 
     <div class="footer">
-        <div class="footer-block">
-            <div class="footer-line" id="footerLeft">Должность ответственного лица (КПП)</div>
-        </div>
-        <div class="footer-block">
-            <div class="footer-line" id="footerRight">Подпись / Расшифровка</div>
-        </div>
+        <div class="footer-block"><div class="footer-line" contenteditable="true">Должность ответственного лица (КПП)</div></div>
+        <div class="footer-block"><div class="footer-line" contenteditable="true">Подпись / Расшифровка</div></div>
     </div>
 </div>
 
 <script>
-    // Инициализация строк
-    document.addEventListener('DOMContentLoaded', () => {
-        addRows(20);
-    });
+    // Исходное состояние колонок (ID, Название, Ширина %)
+    let columns = [
+        { id: 'col_num', name: '№', width: 5, fixed: true },
+        { id: 'col_date', name: 'Дата', width: 10 },
+        { id: 'col_time', name: 'Время', width: 8 },
+        { id: 'col_pass', name: '№ пропуска', width: 10 },
+        { id: 'col_car', name: 'Гос. номер ТС', width: 15 },
+        { id: 'col_name', name: 'ФИО водителя', width: 22 },
+        { id: 'col_purpose', name: 'Цель визита', width: 15 },
+        { id: 'col_comment', name: 'Комментарий', width: 10 },
+        { id: 'col_sign', name: 'Подпись', width: 5 }
+    ];
 
-    function addRows(count) {
+    // Хранилище данных строк: { rowIndex: { colId: value } }
+    let rowData = {};
+    let rowCount = 20;
+
+    function init() {
+        renderColumnManager();
+        renderTable();
+    }
+
+    // Отрисовка менеджера колонок в боковой панели
+    function renderColumnManager() {
+        const container = document.getElementById('columnManagerList');
+        container.innerHTML = '';
+        let totalWidth = 0;
+
+        columns.forEach((col, index) => {
+            totalWidth += col.width;
+            const div = document.createElement('div');
+            div.className = 'col-manager-item';
+            div.innerHTML = `
+                <input type="text" value="${col.name}" placeholder="Название" 
+                    oninput="updateColumnName('${col.id}', this.value)">
+                <input type="number" value="${col.width}" min="1" max="90" placeholder="%" 
+                    oninput="updateColumnWidth('${col.id}', this.value)" ${col.fixed ? 'disabled' : ''}>
+                <button class="btn-icon" onclick="removeColumn('${col.id}')" ${col.fixed ? 'disabled' : ''} title="Удалить">🗑️</button>
+            `;
+            container.appendChild(div);
+        });
+
+        const totalDisplay = document.getElementById('totalWidthDisplay');
+        totalDisplay.innerText = `Итого: ${totalWidth}%`;
+        totalDisplay.className = 'total-width ' + (totalWidth === 100 ? 'valid' : 'invalid');
+    }
+
+    // Отрисовка таблицы на основе состояния
+    function renderTable() {
+        const theadRow = document.getElementById('tableHeadRow');
         const tbody = document.getElementById('tableBody');
-        const startNum = tbody.children.length + 1;
-        const colCount = document.querySelectorAll('#logTable thead th').length;
         
-        for (let i = 0; i < count; i++) {
+        // 1. Рендер шапки
+        theadRow.innerHTML = '';
+        columns.forEach(col => {
+            const th = document.createElement('th');
+            th.className = col.id;
+            th.style.width = col.width + '%';
+            th.contentEditable = true;
+            th.innerText = col.name;
+            // Синхронизация редактирования заголовка в таблице с состоянием
+            th.addEventListener('blur', () => {
+                updateColumnName(col.id, th.innerText);
+                // Обновляем инпут в менеджере
+                const managerInput = document.querySelector(`.col-manager-item input[oninput*="'${col.id}'"][type="text"]`);
+                if(managerInput) managerInput.value = th.innerText;
+            });
+            theadRow.appendChild(th);
+        });
+
+        // 2. Рендер тела таблицы с сохранением данных
+        tbody.innerHTML = '';
+        for (let i = 1; i <= rowCount; i++) {
             const tr = document.createElement('tr');
-            let html = `<td class="col-num">${startNum + i}</td>`;
-            for (let j = 1; j < colCount; j++) {
-                html += `<td><input type="text" class="form-input"></td>`;
-            }
-            tr.innerHTML = html;
+            columns.forEach(col => {
+                const td = document.createElement('td');
+                td.className = col.id;
+                
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'form-input';
+                input.dataset.row = i;
+                input.dataset.col = col.id;
+                
+                // Восстанавливаем сохраненное значение
+                if (rowData[i] && rowData[i][col.id]) {
+                    input.value = rowData[i][col.id];
+                }
+                
+                // Сохраняем значение при изменении
+                input.addEventListener('input', (e) => {
+                    if (!rowData[i]) rowData[i] = {};
+                    rowData[i][col.id] = e.target.value;
+                });
+
+                td.appendChild(input);
+                tr.appendChild(td);
+            });
             tbody.appendChild(tr);
         }
     }
 
-    // Управление боковой панелью
+    // Обновление названия колонки
+    function updateColumnName(id, newName) {
+        const col = columns.find(c => c.id === id);
+        if (col) {
+            col.name = newName;
+            // Обновляем заголовок в таблице без полного рендера для скорости
+            const th = document.querySelector(`th.${id}`);
+            if (th) th.innerText = newName;
+        }
+    }
+
+    // Обновление ширины колонки
+    function updateColumnWidth(id, newWidth) {
+        const col = columns.find(c => c.id === id);
+        if (col) {
+            col.width = parseInt(newWidth) || 1;
+            const th = document.querySelector(`th.${id}`);
+            if (th) th.style.width = col.width + '%';
+            renderColumnManager(); // Пересчет итоговой суммы
+        }
+    }
+
+    // Добавление новой колонки
+    function addColumn() {
+        const newId = 'col_' + Date.now();
+        columns.push({ id: newId, name: 'Новая колонка', width: 10 });
+        renderColumnManager();
+        renderTable();
+    }
+
+    // Удаление колонки
+    function removeColumn(id) {
+        if (columns.length <= 2) {
+            alert('Нельзя удалить последнюю колонку данных!');
+            return;
+        }
+        columns = columns.filter(c => c.id !== id);
+        // Очистка данных удаленной колонки (опционально, для экономии памяти)
+        for (let i in rowData) {
+            delete rowData[i][id];
+        }
+        renderColumnManager();
+        renderTable();
+    }
+
+    // Алгоритм авто-балансировки до 100%
+    function autoBalanceColumns() {
+        const editableCols = columns.filter(c => !c.fixed);
+        if (editableCols.length === 0) return;
+        
+        const baseWidth = Math.floor(100 / editableCols.length);
+        let remainder = 100 - (baseWidth * editableCols.length);
+        
+        editableCols.forEach((col, index) => {
+            col.width = baseWidth + (index < remainder ? 1 : 0);
+        });
+        
+        renderColumnManager();
+        renderTable();
+    }
+
     function toggleSettings() {
         document.getElementById('settingsPanel').classList.toggle('open');
     }
 
-    // Обновление CSS переменных в реальном времени
-    function updateVar(variable, value) {
-        document.documentElement.style.setProperty(variable, value);
-    }
-
-    // Сброс настроек к заводским значениям
-    function resetSettings() {
-        const defaults = {
-            '--page-padding-left': '10mm', '--page-padding-right': '10mm',
-            '--row-height': '38px', '--col-name': '24%', '--col-car': '14%', '--col-purpose': '13%'
-        };
-        for (const [key, value] of Object.entries(defaults)) {
-            updateVar(key, value);
-        }
-        // Сброс значений ползунков и текстовых полей
-        document.querySelector('input[oninput*="--page-padding-left"]').value = 10;
-        document.getElementById('val-padding').innerText = 10;
-        document.querySelector('input[oninput*="--row-height"]').value = 38;
-        document.getElementById('val-row').innerText = 38;
-        document.querySelector('input[oninput*="--col-name"]').value = 24;
-        document.getElementById('val-name').innerText = 24;
-        document.querySelector('input[oninput*="--col-car"]').value = 14;
-        document.getElementById('val-car').innerText = 14;
-        document.querySelector('input[oninput*="--col-purpose"]').value = 13;
-        document.getElementById('val-purpose').innerText = 13;
-
-        document.querySelectorAll('.settings-panel input[type="text"]')[0].value = "НАЗВАНИЕ ВАШЕЙ КОМПАНИИ";
-        document.getElementById('headerCompany').innerText = "НАЗВАНИЕ ВАШЕЙ КОМПАНИИ";
-        document.querySelectorAll('.settings-panel input[type="text"]')[1].value = "ЖУРНАЛ УЧЕТА ВЫДАЧИ ПРОПУСКОВ НА ТС";
-        document.getElementById('headerDoc').innerText = "ЖУРНАЛ УЧЕТА ВЫДАЧИ ПРОПУСКОВ НА ТС";
-        document.querySelectorAll('.settings-panel input[type="text"]')[2].value = "Должность ответственного лица (КПП)";
-        document.getElementById('footerLeft').innerText = "Должность ответственного лица (КПП)";
-        document.querySelectorAll('.settings-panel input[type="text"]')[3].value = "Подпись / Расшифровка";
-        document.getElementById('footerRight').innerText = "Подпись / Расшифровка";
-    }
+    // Запуск
+    document.addEventListener('DOMContentLoaded', init);
 </script>
 
 </body>
